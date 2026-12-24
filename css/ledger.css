@@ -1,58 +1,141 @@
-.pfledger-table, .pfledger-td {
-  border: 1px solid #000000;
-  border-collapse: collapse;
+/* Ledger Popups (Player & GM) */
+.pfledger {
+  overflow-y: auto;
+}
+
+.pfledger-table {
   width: 98%;
-  align-content: center;
+  margin: 0 auto;
+  border-collapse: collapse;
   text-align: center;
   font-size: 12px;
   font-family: var(--font-primary);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border-light-primary);
+}
+
+.pfledger-td {
+  border: 1px solid var(--color-border-light-primary);
+  text-align: center;
   padding: 4px;
 }
 
-.pfledger{ overflow-y: auto;
+.pfledger-table tbody tr:nth-child(odd) {
+  background-color: var(--table-row-color-odd);
 }
 
-.pfledger-th{
+.pfledger-table tbody tr:nth-child(even) {
+  background-color: var(--table-row-color-even);
+}
+
+.pfledger-th {
   font-style: normal;
   font-size: var(--font-size-13);
-  color: #f0f0e0;
+  color: var(--table-header-text-color, #f0f0e0);
   text-shadow: 1px 1px var(--color-shadow-dark);
-  background-color: var(--pf1-bg-dark-3);
+  background-color: var(--table-header-bg-color, var(--pf1-bg-dark-3));
+  border: 1px solid var(--color-border-light-primary);
   text-align: center;
+  padding: 4px;
 }
 
-
-
-.pfledger-desc-box
-{
-  min-width: 530px;
-  content: "\f58e";
-  font-weight: 400;
-  font-family: var(--font-primary);
-  font-size: 14.625px;
-  color: #191813;
-  background-color: rgba(255, 255, 255, 0.6);
-  border: 1px solid var(--color-border-light-tertiary);
-  margin: 0;
-}
-
-.pfledger-button
-{
-  font-size: 13.5px;
-  line-height: 12px;
-  height: auto;
-  width: auto;
-  margin: 0.8 px;
-  content: "\f58e";
-  font-family: var(--font-primary);
-}
-
-.pfledger-spacer
-{
+.pfledger-spacer {
   margin: 0 8px;
   flex: 0 0 20px;
 }
 
 .separator {
-border-bottom: var(--pf1-border-groove)
+  border-bottom: var(--pf1-border-groove);
+}
+
+/* Character Sheet Currency Icon */
+.pf1.sheet.actor .tab.inventory .currencies ol.currency.weighted h3 .pfledger-open-icon {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 6px;
+  font-size: 0.85em;
+  color: inherit;
+  cursor: pointer;
+  opacity: 0.85;
+  transition: color 0.15s ease, opacity 0.15s ease;
+}
+
+/* Ledger Popup Entry Controls */
+.pfledger .pfledger-controls {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  margin: 6px auto;
+  width: 98%;
+}
+
+.pfledger .pfledger-label {
+  flex: 0 0 auto;
+  font-family: var(--font-primary);
+  font-size: 13.5px;
+  font-weight: bold;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+}
+
+.pfledger .pfledger-desc-box {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 120px;
+  height: 24px;
+  font-weight: 400;
+  font-family: var(--font-primary);
+  font-size: 13.5px;
+  color: var(--input-text-color, var(--color-text-primary));
+  background-color: var(--input-background-color, rgba(0, 0, 0, 0.15));
+  border: 1px solid var(--input-border-color, var(--color-border-light-tertiary));
+  margin: 0;
+  padding: 0 6px;
+}
+
+.pfledger .pfledger-button {
+  flex: 0 0 auto;
+  height: 24px;
+  line-height: 22px;
+  width: auto;
+  margin: 0;
+  padding: 0 8px;
+  white-space: nowrap;
+  font-size: 13.5px;
+  font-family: var(--font-primary);
+}
+
+
+/* GM Ledger Actor Tabs */
+.button-panel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 8px;
+  justify-content: flex-start;
+}
+
+.button-panel .tab {
+  flex: 0 0 auto;
+  min-width: 80px;
+  padding: 4px 8px;
+  border: 1px solid var(--color-border-light-primary);
+  border-radius: 4px;
+  background: var(--button-background-color);
+  color: var(--button-text-color);
+  cursor: pointer;
+  white-space: nowrap;
+  font-size: 11px;
+}
+
+.button-panel .tab:hover {
+  background: var(--button-hover-background-color);
+  color: var(--button-hover-text-color);
+}
+
+.button-panel .tab.active {
+  background: var(--color-warm-2, #78645a);
+  color: #ffffff;
+  font-weight: bold;
 }

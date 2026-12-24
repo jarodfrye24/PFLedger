@@ -1,56 +1,81 @@
-<div class = "pfledger">
+<div class="pfledger">
   <form class="{{cssClass}}" data-tooltip-class="pf1" autocomplete="off">
-    <ul>
-      <table class = "pfledger-table">
-        <thead>
+
+    <table class="pfledger-table">
+      <thead>
+        <tr>
+          <th class="pfledger-th">Log</th>
+          <th class="pfledger-th">PP</th>
+          <th class="pfledger-th">GP</th>
+          <th class="pfledger-th">SP</th>
+          <th class="pfledger-th">CP</th>
+          <th class="pfledger-th">WL:</th>
+          <th class="pfledger-th">PP</th>
+          <th class="pfledger-th">GP</th>
+          <th class="pfledger-th">SP</th>
+          <th class="pfledger-th">CP</th>
+          <th class="pfledger-th">Character</th>
+          <th class="pfledger-th">User</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each ledgers}}
           <tr>
-            <th class = "pfledger-th">Log</th>
-            <th class = "pfledger-th">PP</th>
-            <th class = "pfledger-th">GP</th>
-            <th class = "pfledger-th">SP</th>
-            <th class = "pfledger-th">CP</th>
-            <th class = "pfledger-th">WL:</th>
-            <th class = "pfledger-th">PP</th>
-            <th class = "pfledger-th">GP</th>
-            <th class = "pfledger-th">SP</th>
-            <th class = "pfledger-th">CP</th>
-            <th class = "pfledger-th">Character</th>
-            <th class = "pfledger-th">User</th>
+            <td class="pfledger-td">{{Log}}</td>
+            <td class="pfledger-td">{{currencyDiff.pp}}</td>
+            <td class="pfledger-td">{{currencyDiff.gp}}</td>
+            <td class="pfledger-td">{{currencyDiff.sp}}</td>
+            <td class="pfledger-td">{{currencyDiff.cp}}</td>
+            <td class="pfledger-td"></td>
+            <td class="pfledger-td">{{altCurrencyDiff.pp}}</td>
+            <td class="pfledger-td">{{altCurrencyDiff.gp}}</td>
+            <td class="pfledger-td">{{altCurrencyDiff.sp}}</td>
+            <td class="pfledger-td">{{altCurrencyDiff.cp}}</td>
+            <td class="pfledger-td">{{Character}}</td>
+            <td class="pfledger-td">{{UserName}}</td>
           </tr>
-        </thead>
-        <tbody>
-          {{#each ledgers}}
-            <tr>
-              <td class = "pfledger-td">{{Log}}</td>
-              <td class = "pfledger-td">{{currencyDiff.pp}}</td>
-              <td class = "pfledger-td">{{currencyDiff.gp}}</td>
-              <td class = "pfledger-td">{{currencyDiff.sp}}</td>
-              <td class = "pfledger-td">{{currencyDiff.cp}}</td>
-              <td class = "pfledger-td"></td>
-              <td class = "pfledger-td">{{altCurrencyDiff.pp}}</td>
-              <td class = "pfledger-td">{{altCurrencyDiff.gp}}</td>
-              <td class = "pfledger-td">{{altCurrencyDiff.sp}}</td>
-              <td class = "pfledger-td">{{altCurrencyDiff.cp}}</td>
-              <td class = "pfledger-td">{{Character}}</td>
-              <td class = "pfledger-td">{{UserName}}</td>
-            </tr>
-            <tr>
-              <td class = "pfledger-td">New Total:</td>
-              <td class = "pfledger-td">{{currency.pp}}</td>
-              <td class = "pfledger-td">{{currency.gp}}</td>
-              <td class = "pfledger-td">{{currency.sp}}</td>
-              <td class = "pfledger-td">{{currency.cp}}</td>
-              <td class = "pfledger-td"></td>
-              <td class = "pfledger-td">{{altCurrency.pp}}</td>
-              <td class = "pfledger-td">{{altCurrency.gp}}</td>
-              <td class = "pfledger-td">{{altCurrency.sp}}</td>
-              <td class = "pfledger-td">{{altCurrency.cp}}</td>
-              <td class = "pfledger-td"></td>
-              <td class = "pfledger-td"></td>
-            </tr>
-          {{/each}}
-        </tbody>
-      </table>
-    </ul>
-  </form>
-</div>
+          <tr>
+            <td class="pfledger-td">New Total:</td>
+            <td class="pfledger-td">{{currency.pp}}</td>
+            <td class="pfledger-td">{{currency.gp}}</td>
+            <td class="pfledger-td">{{currency.sp}}</td>
+            <td class="pfledger-td">{{currency.cp}}</td>
+            <td class="pfledger-td"></td>
+            <td class="pfledger-td">{{altCurrency.pp}}</td>
+            <td class="pfledger-td">{{altCurrency.gp}}</td>
+            <td class="pfledger-td">{{altCurrency.sp}}</td>
+            <td class="pfledger-td">{{altCurrency.cp}}</td>
+            <td class="pfledger-td"></td>
+            <td class="pfledger-td"></td>
+          </tr>
+        {{/each}}
+      </tbody>
+    </table>
+
+    <footer class="pfledger-nav" style="display: flex; justify-content: center; align-items: center; gap: 10px; padding: 10px;">
+      <button type="button" class="pfledger-button" data-action="prevPage" {{#unless hasPrev}}disabled{{/unless}}>
+        <i class="fas fa-chevron-left"></i> Previous
+      </button>
+
+      <span style="font-family: var(--font-primary); font-size: 13px;">
+        Page {{add currentPage 1}} of {{pageTotal}}
+      </span>
+
+      <button type="button" class="pfledger-button" data-action="nextPage" {{#unless hasNext}}disabled{{/unless}}>
+        Next <i class="fas fa-chevron-right"></i>
+      </button>
+    </footer>
+
+    {{#if (or showAddEntry showDeleteEntry)}}
+      <div class="pfledger-controls">
+        {{#if showAddEntry}}
+          <label class="pfledger-label" for="pfledger-reason">Reason:</label>
+          <input id="pfledger-reason" type="text" class="pfledger-desc-box" placeholder="Reason..." title="Reason" />
+          <button type="button" class="pfledger-button" data-action="addEntry" title="Add ledger entry">Add Entry</button>
+        {{/if}}
+        {{#if showDeleteEntry}}
+          <button type="button" class="pfledger-button" data-action="deleteEntry" title="Deletes ledger entry">Delete Entry</button>
+        {{/if}}
+      </div>
+    {{/if}}
+

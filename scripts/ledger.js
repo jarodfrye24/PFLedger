@@ -1,44 +1,38 @@
 console.log('Ledger ! Im running!');
 
-//Main class
-class Ledger
-{
+Handlebars.registerHelper('add', (a, b) => a + b);
+
+// Main class
+class Ledger {
     static ID = 'PFLedger';
-    static FLAGS = { LEDGERS: 'ledgers' }
+    static FLAGS = { LEDGERS: 'ledgers' };
 
-    static TEMPLATES = { LEDGERLIST: `modules/${this.ID}/templates/ledger.hbs` }
+    static TEMPLATES = { LEDGERLIST: `modules/${this.ID}/templates/ledger.hbs` };
 
-    static log(force, ...args)
-    {  
+    static log(force, ...args) {
         const shouldLog = force || game.modules.get('_dev-mode')?.api?.getPackageDebugValue(this.ID);
-    
-        if (shouldLog)
-        {
-          console.log(this.ID, '|', ...args);
+
+        if (shouldLog) {
+            console.log(this.ID, '|', ...args);
         }
     }
 }
 
-//data class
-class LedgerData
-{
-    
-    //get all ledgers in the game
+// Data class
+class LedgerData {
+
+    // Get all ledgers in the game
     static get allLegers() {}
 
-    //get ledger for a giver nuser
-    static getLedgerForActor(actor)
-    {
+    // Get ledger for a given actor
+    static getLedgerForActor(actor) {
         return actor.getFlag(Ledger.ID, Ledger.FLAGS.LEDGERS);
     }
 
-    //creates a new entry for the ledger
-    static addLedgerEntry(actor, userId, inCurrency, inAltCurrency, inCurrencyDiff, inAltCurrencyDiff, inLedgerLog)
-    {
-        //generate new random id for this ledger entry and populate the userID
+    // Creates a new entry for the ledger
+    static addLedgerEntry(actor, userId, inCurrency, inAltCurrency, inCurrencyDiff, inAltCurrencyDiff, inLedgerLog) {
         const actorId = actor.id;
-        const newLedgerEntry =
-        {
+        const newLedgerEntry = {
             Log: inLedgerLog,
             currency: inCurrency,
             altCurrency: inAltCurrency,
@@ -48,43 +42,34 @@ class LedgerData
             UserName: game.users.get(userId).name,
             id: foundry.utils.randomID(16),
             ActorId: actorId,
-        }
-        const newEntries = { [newLedgerEntry.id]: newLedgerEntry }
-        
+        };
+        const newEntries = { [newLedgerEntry.id]: newLedgerEntry };
+
         return game.actors.get(actorId)?.setFlag(Ledger.ID, Ledger.FLAGS.LEDGERS, newEntries);
     }
 
-    static getActorLedgerLastEntry(actor)
-    {
+    static getActorLedgerLastEntry(actor) {
         const ledgerEntries = this.getLedgerForActor(actor);
-        if(ledgerEntries)
-        {
+        if (ledgerEntries) {
             let actorEntries = new Array();
-            for(const ledgerEntry of Object.values(ledgerEntries))
-            {
-                if(ledgerEntry)
-                {
-                    if(ledgerEntry.ActorId === actor.id)
-                    {
+            for (const ledgerEntry of Object.values(ledgerEntries)) {
+                if (ledgerEntry) {
+                    if (ledgerEntry.ActorId === actor.id) {
                         actorEntries.push(ledgerEntry);
                     }
                 }
             }
-            if(actorEntries.length > 0)
-            {
-                return actorEntries[actorEntries.length-1];
+            if (actorEntries.length > 0) {
+                return actorEntries[actorEntries.length - 1];
             }
         }
         return null;
     }
-
 }
 
-//useful stuff
-class CashConverter
-{
-    static convertCurrencyToCP(currency)
-    {
+// Useful stuff
+class CashConverter {
+    static convertCurrencyToCP(currency) {
         let CP = currency.cp;
         CP += currency.sp * 10;
         CP += currency.gp * 100;
@@ -92,9 +77,8 @@ class CashConverter
 
         return CP;
     }
-    
-    static convertToCP(inCP, inSP, inGP, inPP)
-    {
+
+    static convertToCP(inCP, inSP, inGP, inPP) {
         let CP = inCP;
         CP += inSP * 10;
         CP += inGP * 100;
@@ -103,23 +87,20 @@ class CashConverter
         return CP;
     }
 
-    static currencyCheck(inCurrencyA, inCurrencyB)
-    {
+    static currencyCheck(inCurrencyA, inCurrencyB) {
         return inCurrencyA.cp == inCurrencyB.cp &&
-        inCurrencyA.sp == inCurrencyB.sp &&
-        inCurrencyA.gp == inCurrencyB.gp &&
-        inCurrencyA.pp == inCurrencyB.pp;
+            inCurrencyA.sp == inCurrencyB.sp &&
+            inCurrencyA.gp == inCurrencyB.gp &&
+            inCurrencyA.pp == inCurrencyB.pp;
     }
 
-    static getCurrencyDelta(inCurrencyA, inCurrencyB)
-    {
-        const currency = 
-        {
-            cp : inCurrencyA.cp - inCurrencyB.cp,
-            sp : inCurrencyA.sp - inCurrencyB.sp,
-            gp : inCurrencyA.gp - inCurrencyB.gp,
-            pp : inCurrencyA.pp - inCurrencyB.pp,
-        }
+    static getCurrencyDelta(inCurrencyA, inCurrencyB) {
+        const currency = {
+            cp: inCurrencyA.cp - inCurrencyB.cp,
+            sp: inCurrencyA.sp - inCurrencyB.sp,
+            gp: inCurrencyA.gp - inCurrencyB.gp,
+            pp: inCurrencyA.pp - inCurrencyB.pp,
+        };
 
         currency.cp = currency.cp ? currency.cp : 0;
         currency.sp = currency.sp ? currency.sp : 0;
@@ -130,45 +111,103 @@ class CashConverter
     }
 }
 
+// Player Ledger Form
+const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
-//the ledger form
+class LedgerForm extends HandlebarsApplicationMixin(ApplicationV2) {
 
-const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api
-
-class LedgerForm extends HandlebarsApplicationMixin(ApplicationV2){
     static DEFAULT_OPTIONS = {
-        classes: ["themed", "theme-light"],
+        classes: ["pfledger-app"],
         id: "ledger",
-        window: {
-            title: "Ledger",
-            resizable: true,
-        },
-        position: {
-            width: 700,
-            height: 500,
-        },
-    
+        window: { title: "Ledger", resizable: true },
+        position: { width: 700, height: 500 },
+        actions: {
+            prevPage: LedgerForm.prototype._onPrevPage,
+            nextPage: LedgerForm.prototype._onNextPage,
+            addEntry: LedgerForm.prototype._onAddEntry,
+            deleteEntry: LedgerForm.prototype._onDeleteEntry
+        }
     };
 
     static PARTS = {
         form: {
-            template: Ledger.TEMPLATES.LEDGERLIST,
-            scrollable: [""],
-        },
+            template: "modules/PFLedger/templates/ledger.hbs",
+            scrollable: [".pfledger"]
+        }
     };
 
-    _prepareContext(options)
-    {
-        let outLedgers = {ledgers: LedgerData.getLedgerForActor(this.options.actor)};
-        return outLedgers;
+    constructor(options = {}) {
+        super(options);
+        this.page = 0;
+        this.pageSize = 5;
+        this.pageTotal = 1;
+    }
+
+    _onRender(context, options) {
+        super._onRender?.(context, options);
+        const descBox = this.element.querySelector(".pfledger-desc-box");
+        if (descBox) {
+            descBox.addEventListener("keypress", (event) => {
+                if (event.key === "Enter") {
+                    event.preventDefault();
+                    this._onAddEntry();
+                }
+            });
+        }
+    }
+
+    async _onAddEntry() {
+        const actor = this.options.actor;
+        const descBox = this.element.querySelector(".pfledger-desc-box");
+        const reason = descBox?.value ?? "";
+        await addLedgerEntry_Ext(actor, reason);
+        if (descBox) descBox.value = "";
+        await this.render();
+    }
+
+    async _onDeleteEntry() {
+        const actor = this.options.actor;
+        await clearActorLedger(actor);
+        await this.render();
+    }
+
+    async _onPrevPage(event, target) {
+        if (this.page > 0) {
+            this.page--;
+            await this.render();
+        }
+    }
+
+    async _onNextPage(event, target) {
+        if (this.page < this.pageTotal - 1) {
+            this.page++;
+            await this.render();
+        }
+    }
+
+    async _prepareContext(options) {
+        const outLedgers = LedgerData.getLedgerForActor(this.options.actor) || {};
+        const ledgerReverse = Object.values(outLedgers).reverse();
+
+        this.pageTotal = Math.max(1, Math.ceil(ledgerReverse.length / this.pageSize));
+        this.page = Math.clamp(this.page, 0, this.pageTotal - 1);
+
+        const ledgerPages = ledgerReverse.slice(this.page * this.pageSize, (this.page + 1) * this.pageSize);
+
+    return {
+        showAddEntry: true,
+        showDeleteEntry: game.user.isGM, // Set to false if Delete Entry should ONLY live in GM Ledger
+        ledgers: ledgerPages,
+        currentPage: this.page,
+        pageTotal: this.pageTotal,
+        hasPrev: this.page > 0,
+        hasNext: this.page < this.pageTotal - 1
+        };
     }
 }
 
-function addLedgerEntry_Ext(actor, description)
-{
-    //if for any reason actor is null, return early.
-    if(actor === null)
-    {
+function addLedgerEntry_Ext(actor, description) {
+    if (!actor) {
         console.log('Ledger ! Actor is null, exiting early');
         return;
     }
@@ -177,250 +216,246 @@ function addLedgerEntry_Ext(actor, description)
     const currency = actor.system.currency;
 
     const lastEntry = LedgerData.getActorLedgerLastEntry(actor, userId);
-    //if the last entry is null, it doesn't exist, so we should make a new entry.
-    if(lastEntry === null)
-    {
+    if (lastEntry === null) {
         console.log('Ledger ! No last entry found, creating new entry');
-        LedgerData.addLedgerEntry(actor, userId, currency, altCurrency, currency, altCurrency, "Initial entry.");
-    }
-    else
-    {
-        //check if there's a delta, if there is we need to create an entry.
-        if(!CashConverter.currencyCheck(altCurrency, lastEntry.altCurrency) || !CashConverter.currencyCheck(currency, lastEntry.currency))
-        {
+        return LedgerData.addLedgerEntry(actor, userId, currency, altCurrency, currency, altCurrency, description || "Initial entry.");
+    } else {
+        if (!CashConverter.currencyCheck(altCurrency, lastEntry.altCurrency) || !CashConverter.currencyCheck(currency, lastEntry.currency)) {
             console.log('Ledger ! Changes detected, adding a new entry!');
             const currencyDiff = CashConverter.getCurrencyDelta(currency, lastEntry.currency);
             const altCurrencyDiff = CashConverter.getCurrencyDelta(altCurrency, lastEntry.altCurrency);
-            LedgerData.addLedgerEntry(actor, userId, currency, altCurrency, currencyDiff, altCurrencyDiff, description);
+            return LedgerData.addLedgerEntry(actor, userId, currency, altCurrency, currencyDiff, altCurrencyDiff, description);
         }
     }
 }
 
-function getActorLedger_Ext(actor)
-{
-    
-    let ledgerForm = new LedgerForm({actor}).render(true, {actor});
+function getActorLedger_Ext(actor) {
+    new LedgerForm({ actor }).render(true, { actor });
 }
 
-function clearActorLedger(actor){
-    actor.setFlag(Ledger.ID, Ledger.FLAGS.LEDGERS, { [`-=${LedgerData.getActorLedgerLastEntry(actor).id}`]: null });
-
+function clearActorLedger(actor) {
+    if (!actor) return;
+    const lastEntry = LedgerData.getActorLedgerLastEntry(actor);
+    if (!lastEntry) return;
+    return actor.setFlag(Ledger.ID, Ledger.FLAGS.LEDGERS, { [`-=${lastEntry.id}`]: null });
 }
 
-function addLedgerButtons(sheet, jq, data)
-{
-    const actor = data.actor;
-    if (!actor || !actor.isOwner)
-    {
-        return;
-    }
+function addLedgerButtons(sheet, html, context, options) {
+    const actor = sheet.actor ?? context?.actor;
+    if (!actor || !actor.isOwner) return;
 
-    const html = jq[0];
-	const tab = html.querySelector('.tab.inventory');
-	if (!tab)
-    {
-        return;
-    }
+    const tab = html.querySelector('.tab.inventory');
+    if (!tab) return;
 
-    const currencyTab = tab.querySelector('.currencies');
-    if (!currencyTab)
-    {
-        return;
-    }
+    // Guard against duplicate renders
+    const currencyHeader = tab.querySelector('.currencies ol.currency.weighted h3');
+    if (!currencyHeader || currencyHeader.querySelector('.pfledger-open-icon')) return;
 
-    const updateTooltip = 'Add ledger entry';
-    const openLedgerTooltip = 'Opens the ledger';
-    const descBoxTooltip = 'Add ledger entry';
-    const deleteEntryTooltip = "Deletes ledger entry";
-    
-    const newRow = document.createElement("flexrow");
-    newRow.classList.add("pfledger-spacer");
+    const ledgerIcon = document.createElement('a');
+    ledgerIcon.classList.add('pfledger-open-icon');
+    ledgerIcon.dataset.tooltip = 'Opens the ledger';
+    ledgerIcon.innerHTML = '<i class="fas fa-book"></i>';
 
-    const descriptionBox = document.createElement("input");
-    descriptionBox.classList.add("pfledger-desc-box");
-    descriptionBox.setAttribute("value", "");
-    descriptionBox.placeholder = "...";
-    descriptionBox.title = descBoxTooltip;
-    currencyTab.append(descriptionBox);
-    descriptionBox.addEventListener("keypress", function(event) {
-        if (event.key === "Enter"){
-            event.preventDefault();
-            updateButton.click();
-            
-        }
-    })
-
-    const updateButton = document.createElement("button");
-    updateButton.classList.add("pfledger-button");
-    updateButton.textContent = "Add Entry";
-    updateButton.title = updateTooltip;
-    updateButton.addEventListener("click", event => {
-        console.log(actor)
-        addLedgerEntry_Ext(actor, descriptionBox.value)
+    ledgerIcon.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        getActorLedger_Ext(actor);
     });
-    currencyTab.append(updateButton);
 
-    const openLedgerButton = document.createElement("button");
-    openLedgerButton.classList.add("pfledger-button");
-    openLedgerButton.textContent = "Open Ledger";
-    openLedgerButton.title = openLedgerTooltip;
-    openLedgerButton.addEventListener("click", event => {
-        getActorLedger_Ext(actor)
-    });
-    currencyTab.append(openLedgerButton);
-
-    if(game.user.isGM){
-    const deleteLedgerButton = document.createElement("button");
-    deleteLedgerButton.classList.add("pfledger-button");
-    deleteLedgerButton.textContent = "Delete Entry";
-    deleteLedgerButton.title = deleteEntryTooltip;
-    deleteLedgerButton.addEventListener("click", event => {
-        clearActorLedger(actor);
-    });
-    currencyTab.append(deleteLedgerButton);
-    }
-
-
+    currencyHeader.appendChild(ledgerIcon);
 }
 
 Hooks.on('renderActorSheetPF', addLedgerButtons);
 
-
-//GM ledger forms.
+// GM Ledger Form
 class ledgerFormGM extends HandlebarsApplicationMixin(ApplicationV2) {
-  static DEFAULT_OPTIONS = {
-    classes: ["themed", "theme-light"],
-    window: {
-        title: "GM Ledger",
-        resizable: true,
-    },
-    actions: {
-      changeActor: this.changeActor,
-    },
-  }
+    static DEFAULT_OPTIONS = {
+        classes: ["pfledger-app"],
+        window: { title: "GM Ledger", resizable: true },
+        position: { width: 800, height: 600 },
+        actions: {
+            changeActor: ledgerFormGM.prototype._onChangeActor,
+            prevPage: ledgerFormGM.prototype._onPrevPage,
+            nextPage: ledgerFormGM.prototype._onNextPage,
+            addEntry: ledgerFormGM.prototype._onAddEntry,
+            deleteEntry: ledgerFormGM.prototype._onDeleteEntry
+        }
+    };
 
-  static PARTS = {
-    header: {
-      template: "modules/PFLedger/templates/tabs.hbs",
-    },
-    content: {
-      template: Ledger.TEMPLATES.LEDGERLIST,
-      scrollable: [".scrollable"]
-    },
-  };
+    static PARTS = {
+        header: { template: "modules/PFLedger/templates/tabs.hbs" },
+        content: { template: Ledger.TEMPLATES.LEDGERLIST, scrollable: [".pfledger"] }
+    };
 
-  currentActor;
-
-async _prepareContext(options) {
-  const actors = game.actors.filter(a => a.type === 'character');
-  this.currentActor ??= actors[0]
-  let ledgers =  this.currentActor ? LedgerData.getLedgerForActor(this.currentActor) : {};
-  console.log(this.currentActor)
-
-  return {
-    currentActor: this.currentActor,
-    ledgers,
-    actors, 
-  };
-}
-
-  static async changeActor(event, target) {
-    const actorId = target.dataset.actorId;
-    this.currentActor = game.actors.get(actorId);
-    this.render();
-  }
-}
-
-function getGMLedger_Ext()
-{
-    let gmLedgerForm = new ledgerFormGM().render(true);
-}
-
-function GMLedgerButton(sheet)
-{
-    if(!game.user.isGM)
-    {
-        return;
+    constructor(options = {}) {
+        super(options);
+        this.currentActorId = null;
+        this.page = 0;
     }
+
+    _onRender(context, options) {
+        super._onRender?.(context, options);
+        const descBox = this.element.querySelector(".pfledger-desc-box");
+        if (descBox) {
+            descBox.addEventListener("keypress", (event) => {
+                if (event.key === "Enter") {
+                    event.preventDefault();
+                    this._onAddEntry();
+                }
+            });
+        }
+    }
+
+    async _onAddEntry() {
+        const currentActor = game.actors.get(this.currentActorId);
+        if (!currentActor) return;
+        const descBox = this.element.querySelector(".pfledger-desc-box");
+        const reason = descBox?.value ?? "";
+        await addLedgerEntry_Ext(currentActor, reason);
+        if (descBox) descBox.value = "";
+        await this.render();
+    }
+
+    async _onDeleteEntry() {
+        const currentActor = game.actors.get(this.currentActorId);
+        if (!currentActor) return;
+        await clearActorLedger(currentActor);
+        await this.render();
+    }
+
+    async _onChangeActor(event, target) {
+        this.currentActorId = target.dataset.actorId;
+        this.page = 0;
+        await this.render();
+    }
+
+    async _onPrevPage() {
+        this.page = Math.max(0, this.page - 1);
+        await this.render();
+    }
+
+    async _onNextPage() {
+        this.page++;
+        await this.render();
+    }
+
+    async _prepareContext(options) {
+        const actors = game.actors.filter(a => {
+            const isCharacter = a.type === 'character';
+            const isOwnedByPlayer = Object.entries(a.ownership).some(([userId, level]) => {
+                const user = game.users.get(userId);
+                return user && !user.isGM && level === 3;
+            });
+            return isCharacter && isOwnedByPlayer;
+        });
+
+        if (!this.currentActorId || !actors.find(a => a.id === this.currentActorId)) {
+            this.currentActorId = actors[0]?.id || null;
+        }
+        const currentActor = game.actors.get(this.currentActorId);
+
+        const rawLedgers = currentActor ? LedgerData.getLedgerForActor(currentActor) : {};
+        const allLedgers = Object.values(rawLedgers || {}).reverse();
+
+        const pageSize = 12;
+        const pageTotal = Math.max(1, Math.ceil(allLedgers.length / pageSize));
+        this.page = Math.clamp(this.page || 0, 0, pageTotal - 1);
+
+        return {
+            isGM: game.user.isGM,
+            showAddEntry: false,
+            showDeleteEntry: true,
+            currentActor,
+            actors,
+            ledgers: allLedgers.slice(this.page * pageSize, (this.page + 1) * pageSize),
+            currentPage: this.page,
+            pageTotal: pageTotal,
+            hasPrev: this.page > 0,
+            hasNext: this.page < pageTotal - 1
+        };
+    }
+}
+
+function getGMLedger_Ext() {
+    new ledgerFormGM().render(true);
+}
+
+function GMLedgerButton(sheet) {
+    if (!game.user.isGM) return;
 
     const openLedgerTooltip = 'Opens the combined player ledgers';
     const ledgerButtonContents = 'Open Ledgers...';
 
     const pfDetailsTab = document.getElementById("pf1-details");
-    if(!pfDetailsTab || pfDetailsTab.querySelector('#PathfinderGMLedgerButton'))
-    {
-        return;
-    }
+    if (!pfDetailsTab || pfDetailsTab.querySelector('#PathfinderGMLedgerButton')) return;
+
     const openGMLedgerButton = document.createElement("button");
     openGMLedgerButton.textContent = ledgerButtonContents;
     openGMLedgerButton.title = openLedgerTooltip;
     openGMLedgerButton.id = "PathfinderGMLedgerButton";
-    openGMLedgerButton.addEventListener("click", event =>{
+    openGMLedgerButton.addEventListener("click", event => {
         getGMLedger_Ext();
-    })
+    });
     pfDetailsTab.append(openGMLedgerButton);
 }
 
 Hooks.on('changeSidebarTab', GMLedgerButton);
 
-//Item Piles Compatibility
-
-function buyfromMerchant(sellingUuid, buyerUuid, itemPrices, userId, interactionId,){
-    if (userId !=game.user.id){
+// Item Piles Compatibility
+function buyfromMerchant(sellingUuid, buyerUuid, itemPrices, userId, interactionId) {
+    if (userId != game.user.id) {
         return;
+    } else {
+        const merchantBuyer = buyerUuid;
+        const buyeritemQuantity = itemPrices["buyerReceive"][0].quantity;
+        const buyeritemName = itemPrices['buyerReceive'][0].name;
+        const merchantSeller = sellingUuid.name;
+        const pilesDescription = `Purchased ${buyeritemName} x${buyeritemQuantity} from ${merchantSeller}`;
+        addLedgerEntry_Ext(merchantBuyer, pilesDescription);
     }
-    else {
-
-    const merchantBuyer = buyerUuid;
-    const buyeritemQuantity = itemPrices["buyerReceive"][0].quantity;
-    const buyeritemName = itemPrices['buyerReceive'][0].name;
-    const merchantSeller = sellingUuid.name;
-    const pilesDescription = `Purchased ${buyeritemName} x${buyeritemQuantity} from ${merchantSeller}`
-    addLedgerEntry_Ext(merchantBuyer, pilesDescription);
-
-    }
-    
 }
 
 Hooks.on('item-piles-tradeItems', buyfromMerchant);
 
-function selltoMerchant(sellingUuid, buyerUuid, itemPrices, userId, interactionId){
-    if (userId !=game.user.id){
-    return;
+function selltoMerchant(sellingUuid, buyerUuid, itemPrices, userId, interactionId) {
+    if (userId != game.user.id) {
+        return;
+    } else {
+        const merchantBuyer = buyerUuid.name;
+        const buyeritemQuantity = itemPrices["buyerReceive"][0].quantity;
+        const buyeritemName = itemPrices['buyerReceive'][0].name;
+        const merchantSeller = sellingUuid;
+        const pilesDescription = `Sold ${buyeritemName} x${buyeritemQuantity} to ${merchantBuyer}`;
+        addLedgerEntry_Ext(merchantSeller, pilesDescription);
     }
-    else {
-
-    const merchantBuyer = buyerUuid.name;
-    const buyeritemQuantity = itemPrices["buyerReceive"][0].quantity;
-    const buyeritemName = itemPrices['buyerReceive'][0].name;
-    const merchantSeller = sellingUuid;
-    const pilesDescription = `Sold ${buyeritemName} x${buyeritemQuantity} to ${merchantBuyer}`
-    addLedgerEntry_Ext(merchantSeller, pilesDescription);
-
-    }
-    
 }
 
 Hooks.on('item-piles-tradeItems', selltoMerchant);
 
-function testPiles(sourceActor, targetActor){
-
-    const itemPile = sourceActor.name
-    const currentActor = targetActor
-    const pilesDescription = `Obtained from ${itemPile}`
-    addLedgerEntry_Ext(currentActor, pilesDescription)
+function testPiles(sourceActor, targetActor) {
+    const itemPile = sourceActor.name;
+    const currentActor = targetActor;
+    const pilesDescription = `Obtained from ${itemPile}`;
+    addLedgerEntry_Ext(currentActor, pilesDescription);
 }
 
-Hooks.on('item-piles-transferAttributes', testPiles)
+Hooks.on('item-piles-transferAttributes', testPiles);
 
-function tradePiles(tradeStarter, leftTrader, rightTrader, tradeId, privateTrade){
-    const leftActor = fromUuidSync(leftTrader.actor)
-    const rightActor = fromUuidSync(rightTrader.actor)
-    const leftTradeDescription = `Trade with ${rightActor.name}`
-    const rightTradeDescription = `Trade with ${leftActor.name}`
-    addLedgerEntry_Ext(leftActor, leftTradeDescription)
-    addLedgerEntry_Ext(rightActor, rightTradeDescription)
-    
+function tradePiles(tradeStarter, leftTrader, rightTrader, tradeId, privateTrade) {
+    const leftActor = fromUuidSync(leftTrader.actor);
+    const rightActor = fromUuidSync(rightTrader.actor);
+    const leftTradeDescription = `Trade with ${rightActor.name}`;
+    const rightTradeDescription = `Trade with ${leftActor.name}`;
+    addLedgerEntry_Ext(leftActor, leftTradeDescription);
+    addLedgerEntry_Ext(rightActor, rightTradeDescription);
 }
 
-Hooks.on('item-piles-tradeComplete', tradePiles)
+Hooks.on('item-piles-tradeComplete', tradePiles);
+
+// PF1 Loot Sheet Compatibility
+function lootSheetTrans(user, seller, buyer, createdItem, quantity, cost, wlCost) {
+    const sellerActor = seller.name;
+    console.log("actor Returned:", sellerActor);
+}
+
+Hooks.on('LootSheetNPC.Transaction', lootSheetTrans);
