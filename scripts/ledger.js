@@ -468,9 +468,38 @@ function tradePiles(tradeStarter, leftTrader, rightTrader, tradeId, privateTrade
 Hooks.on('item-piles-tradeComplete', tradePiles);
 
 // PF1 Loot Sheet Compatibility
-function lootSheetTrans(user, seller, buyer, createdItem, quantity, cost, wlCost) {
-    const sellerActor = seller.name;
-    console.log("actor Returned:", sellerActor);
+
+function lootSheetTrans({ user, seller, buyer, createdItem, quantity, cost, wlCost }) {
+    if (!buyer || !seller || !createdItem) return;
+
+    const itemName = createdItem.name ?? createdItem.system?.name ?? "Unknown Item";
+    const qty = Number(quantity) || 1;
+    const description = `Purchased ${itemName} x${qty} from ${seller.name}`;
+    addLedgerEntry_Ext(buyer, description);
 }
 
-Hooks.on('LootSheetNPC.Transaction', lootSheetTrans);
+Hooks.on("LootSheetNPC.Transaction", lootSheetTrans);
+
+function lootSheetCoins({ user, buyer, type, weightless, amount }) {
+    if (!buyer || !amount) return;
+
+    const currencyLabel = weightless ? `${type} (weightless)` : type;
+    const description = `Looted ${amount} ${currencyLabel}`;
+    addLedgerEntry_Ext(buyer, description);
+}
+
+Hooks.on("LootSheetNPC.LootCoins", lootSheetCoins);
+
+function lootSheetDistributeCoins({ user, actor, currency }) {
+    if (!actor || !currency) return;
+
+    const parts = Object.entries(currency)
+        .filter(([, amt]) => amt > 0)
+        .map(([type, amt]) => `${amt} ${type}`);
+    if (!parts.length) return;
+
+    const description = `Received split coins: ${parts.join(", ")}`;
+    addLedgerEntry_Ext(actor, description);
+}
+
+Hooks.on("LootSheetNPC.DistributeCoins", lootSheetDistributeCoins);
