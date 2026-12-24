@@ -243,18 +243,33 @@ function clearActorLedger(actor) {
 function addLedgerButtons(sheet, html, context, options) {
     const actor = sheet.actor ?? context?.actor;
     if (!actor || !actor.isOwner) return;
+	
+	// Unwrap jQuery (AppV1) or use native HTMLElement (AppV2)
+    const root = html instanceof HTMLElement ? html : html?.[0];
+    if (!root) return;
 
-    const tab = html.querySelector('.tab.inventory');
+    const tab = root.querySelector('.tab.inventory');
     if (!tab) return;
 
     // Guard against duplicate renders
-    const currencyHeader = tab.querySelector('.currencies ol.currency.weighted h3');
-    if (!currencyHeader || currencyHeader.querySelector('.pfledger-open-icon')) return;
+    if (tab.querySelector('.pfledger-open-icon')) return;
+	
+	// Match the weighted currency header (with fallback for PF1 sheet variations)
+    const currencyHeader =
+        tab.querySelector('.currencies ol.currency.weighted h3') ??
+        tab.querySelector('.currencies .currency.weighted h3') ??
+        tab.querySelector('.currencies h3');
+		
+	if (!currencyHeader) {
+        console.warn('PFLedger | Could not find currency header element in inventory tab.', tab.querySelector('.currencies'));
+        return;
+    }
 
     const ledgerIcon = document.createElement('a');
     ledgerIcon.classList.add('pfledger-open-icon');
     ledgerIcon.dataset.tooltip = 'Opens the ledger';
     ledgerIcon.innerHTML = '<i class="fas fa-book"></i>';
+	ledgerIcon.style.marginLeft = '6px';
 
     ledgerIcon.addEventListener('click', (event) => {
         event.preventDefault();
