@@ -2,7 +2,7 @@
   "id": "PFLedger",
   "title": "Pathfinder Ledger",
   "description": "a Ledger for the Foundry Pathfinder 1E System",
-  "version": "1.2",
+  "version": "2.0",
   "library": "false",
   "compatibility": {
     "minimum": 12,
@@ -23,6 +23,6 @@
     "css/ledger.css"
   ],
   "url": "https://github.com/jarodfrye24/PFLedger",
-  "manifest": "https://github.com/jarodfrye24/PFLedger/releases/download/Test/module.json",
-  "download": "https://github.com/jarodfrye24/PFLedger/releases/download/Test/PFLedger.zip"
+  "manifest": "https://github.com/jarodfrye24/PFLedger/releases/download/2.0/module.json",
+  "download": "https://github.com/jarodfrye24/PFLedger/releases/download/2.0/PFLedger.7z"
 }
