@@ -1,22 +1,23 @@
 Forked and updated version of the PF Ledger Module.
 
-# PFLedger
-A ledger system for Pathfinder games!
 
-# What does it do?
-The first time you click "update ledger", it will create an initial entry, this is to handle cases where a campaign has already run for a while.
+# PF Ledger
 
-Then, after any changes to the amount of currency spent, the user can input a reason for the change (or not put one in at all), and click "update ledger". This populates the ledger with an entry showing the currency difference (+/-), and the new total.
+A Foundry VTT module for **Pathfinder 1e** that adds a persistent, auditable transaction log to character currency sheets, with automatic tracking for merchant and player-to-player transactions.
 
-The user can click "Open Ledger..." to view all of their ledger entries.
+## Features
 
-The ledger shows:
-The log entry, the currency diff, the weightless currency diff, which character made the entry, which user made the entry.
+- **Character Sheet Integration:** Adds a book/ledger icon next to the **Currency** header on the character sheet to open that character's ledger directly.
+- **Paginated Transaction Log:** Displays each entry with standard currency deltas (`PP`, `GP`, `SP`, `CP`), a recalculated **New Total** row, the acting **Character**, and the **User** who performed the action.
+- **Manual Notes & Cleanup:** Includes a **Reason** input field along with **Add Entry** and **Delete Entry** buttons to document manual coin changes or remove mistaken entries.
+- **Automatic Commerce Logging:** Compatible with both **Item Piles** and **PF1 Loot Sheet**. Any buying, selling, or trading involving standard currency—whether between players or through an NPC using Loot Sheet—is logged automatically.
+- **Standard Currency Only:** Tracks standard `PP`/`GP`/`SP`/`CP` deltas. Weightless Currency is excluded, as it cannot be used for buying or selling in the Pathfinder 1e system. *(Legacy entries may still display historical `WL:` columns.)*
+- **GM Ledger Hub:** GMs can access a dedicated **GM Ledger** window (via **Open Ledgers...** in the module's Pathfinder 1e panel) with character tabs across the roster to audit every player's ledger in one place, alongside **Changelog**, **Documentation**, and **Troubleshooter** tools.
 
-![image](https://user-images.githubusercontent.com/6026593/148808405-6542443a-4a2e-4983-8dd4-035176ee7e4f.png)
+## Compatibility
 
-
-The GM can also find an option under `Settings > Pathfinder 1 > Open Ledgers...` to get a comprehensive list of all actor ledgers in their game!
-
-![image](https://user-images.githubusercontent.com/6026593/150661956-fd8b1ec7-a0af-4aa1-b7c1-30c469576b27.png)
-
+- **System:** Pathfinder 1e (Foundry VTT) 11-12
+- **Supported Integrations:**
+  - Item Piles
+  - PF1 Loot Sheet
+```[cite: 1, 2, 3, 4]
