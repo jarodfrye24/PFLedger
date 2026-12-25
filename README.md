@@ -30,7 +30,7 @@ A forked and updated version of the PF Ledger module for **Pathfinder 1e** in Fo
 
 ## Compatibility
 
-- **System:** Pathfinder 1e (Foundry VTT v11–v12)
+- **System:** Pathfinder 1e V11-12 (Foundry VTT v13–v14)
 - **Supported Integrations:**
   - Item Piles
   - PF1 Loot Sheet
