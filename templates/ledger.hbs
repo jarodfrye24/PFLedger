@@ -66,7 +66,7 @@
       </button>
     </footer>
 
-    {{#if (or showAddEntry showDeleteEntry)}}
+    {{#if (or showAddEntry showDeleteEntry showClearLedger)}}
       <div class="pfledger-controls">
         {{#if showAddEntry}}
           <label class="pfledger-label" for="pfledger-reason">Reason:</label>
@@ -75,6 +75,9 @@
         {{/if}}
         {{#if showDeleteEntry}}
           <button type="button" class="pfledger-button" data-action="deleteEntry" title="Deletes ledger entry">Delete Entry</button>
+        {{/if}}
+        {{#if showClearLedger}}
+          <button type="button" class="pfledger-button pfledger-danger-btn" data-action="clearAll" title="Deletes the entire ledger">Clear Ledger</button>
         {{/if}}
       </div>
     {{/if}}

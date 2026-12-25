@@ -240,6 +240,11 @@ function clearActorLedger(actor) {
     return actor.setFlag(Ledger.ID, Ledger.FLAGS.LEDGERS, { [`-=${lastEntry.id}`]: null });
 }
 
+async function deleteEntireLedger(actor) {
+    if (!actor) return;
+    return actor.unsetFlag(Ledger.ID, Ledger.FLAGS.LEDGERS);
+}
+
 function addLedgerButtons(sheet, html, context, options) {
     const actor = sheet.actor ?? context?.actor;
     if (!actor || !actor.isOwner) return;
@@ -293,7 +298,8 @@ class ledgerFormGM extends HandlebarsApplicationMixin(ApplicationV2) {
             prevPage: ledgerFormGM.prototype._onPrevPage,
             nextPage: ledgerFormGM.prototype._onNextPage,
             addEntry: ledgerFormGM.prototype._onAddEntry,
-            deleteEntry: ledgerFormGM.prototype._onDeleteEntry
+            deleteEntry: ledgerFormGM.prototype._onDeleteEntry,
+            clearAll: ledgerFormGM.prototype._onClearAll
         }
     };
 
@@ -335,6 +341,26 @@ class ledgerFormGM extends HandlebarsApplicationMixin(ApplicationV2) {
         const currentActor = game.actors.get(this.currentActorId);
         if (!currentActor) return;
         await clearActorLedger(currentActor);
+        await this.render();
+    }
+
+    async _onClearAll() { // <-- here
+        if (!game.user.isGM) return;
+
+        const currentActor = game.actors.get(this.currentActorId);
+        if (!currentActor) return;
+
+        const confirmed = await foundry.applications.api.DialogV2.confirm({
+            window: { title: "Delete Entire Ledger" },
+            content: `<p>Are you sure you want to permanently delete <strong>all</strong> ledger entries for <strong>${currentActor.name}</strong>? This cannot be undone.</p>`,
+            rejectClose: false,
+            modal: true
+        });
+
+        if (!confirmed) return;
+
+        await deleteEntireLedger(currentActor);
+        this.page = 0;
         await this.render();
     }
 
@@ -380,6 +406,7 @@ class ledgerFormGM extends HandlebarsApplicationMixin(ApplicationV2) {
             isGM: game.user.isGM,
             showAddEntry: false,
             showDeleteEntry: true,
+            showClearLedger: game.user.isGM,
             currentActor,
             actors,
             ledgers: allLedgers.slice(this.page * pageSize, (this.page + 1) * pageSize),
